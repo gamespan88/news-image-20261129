@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""THE WORLD IN ONE DAY — Sunday 29 November 2026 (v3).
+"""THE WORLD IN ONE DAY — Sunday 29 November 2026 (v4, pictorial).
 Draws the one-page summary at 2x supersampling, downscales to 1024x1024.
 Every figure verified against named sources (see README)."""
+import math
 from PIL import Image, ImageDraw, ImageFont
 
 SS = 2
@@ -54,11 +55,6 @@ def chip(x, y, label, fill):
     rect(x, y, w_, 13, fill=fill)
     text(x + w_ / 2, y + 2.5, label, F(SANSB, 7.5), (255, 255, 255), 'ma')
     return w_
-def stat_chip(x, y, label):
-    w_ = tw(label, F(SANSB, 9)) + 12
-    rect(x, y, w_, 16, fill=NAVY)
-    text(x + w_ / 2, y + 3, label, F(SANSB, 9), (255, 255, 255), 'ma')
-    return w_
 
 # ---------------- header ----------------
 text(14, 12, 'THE WORLD IN ONE DAY', F(SANSB, 10.5), NAVY)
@@ -74,50 +70,55 @@ for t_, lab in tl:
     text(tx + tw(t_, F(SANSB, 8.5)) + 4, 110, lab, F(SANS, 8.5), INK)
     tx += tw(t_ + ' ' + lab, F(SANS, 8.5)) + 26
 
-# ---------------- hero: Spain ----------------
-import math
+# ---------------- hero: Spain, parliament + seat bands ----------------
 HX, HY, HW, HH = 14, 126, 656, 192
 rect(HX, HY, HW, HH, fill=(243, 238, 222), outline=NAVY, width=2)
 text(HX + 10, HY + 8, 'MADRID · EUROPE · ELECTION', F(SANSB, 8.5), RED)
 chip(HX + HW - 62, HY + 6, 'OFFICIAL', NAVY)
-# left column: multi-ring seat chart — 4 concentric semicircle rings by party
-CX, CY = HX + 128, HY + 122
-parties = [(134, (37, 84, 160)), (116, (198, 32, 44)), (52, (90, 160, 60)), (48, (150, 144, 128))]
-for r in [96, 76, 56, 36]:
-    a = 180.0
-    for seats, col in parties:
-        sweep = seats / 350.0 * 180.0
-        pieslice(CX, CY, r, a, a + sweep, col)
-        a += sweep
-    a = 180.0
-    for seats, col in parties:
-        x0 = CX + r * math.cos(math.radians(a)); y0 = CY + r * math.sin(math.radians(a))
-        line(CX, CY, x0, y0, PAPER, 1)
-        a += seats / 350.0 * 180.0
-ellipse(CX - 25, CY - 25, 50, 50, fill=(243, 238, 222))
-text(CX, CY - 17, '186', F(SERIFB, 19), NAVY, 'ma')
-text(CX, CY + 10, 'Turnout 79.5% — highest since 1982', F(SANS, 8.5), INK, 'ma')
+# parliament building (Congreso), left
+BX0, BY0 = HX + 18, HY + 34
+STONE = (216, 206, 182); STONE_D = (186, 174, 146); ROOF = (148, 138, 116)
+pieslice(BX0 + 105, BY0 + 26, 34, 180, 360, ROOF)            # dome
+rect(BX0 + 102, BY0 - 12, 6, 8, fill=ROOF)                    # spire
+rect(BX0 + 100, BY0 - 16, 10, 4, fill=(198, 40, 44))          # flag top
+rect(BX0 + 100, BY0 - 14, 10, 2, fill=(240, 200, 60))
+poly([(BX0 + 20, BY0 + 34), (BX0 + 190, BY0 + 34), (BX0 + 105, BY0 + 14)], fill=ROOF)  # pediment
+rect(BX0 + 16, BY0 + 34, 178, 7, fill=STONE_D)                # entablature
+for i in range(6):                                           # columns
+    cx0 = BX0 + 26 + i * 28
+    rect(cx0, BY0 + 41, 10, 44, fill=STONE)
+    rect(cx0 - 1, BY0 + 41, 12, 3, fill=STONE_D)
+    rect(cx0 - 1, BY0 + 82, 12, 3, fill=STONE_D)
+for i in range(5):                                           # windows between columns
+    rect(BX0 + 42 + i * 28, BY0 + 52, 9, 20, fill=(90, 96, 108))
+rect(BX0 + 96, BY0 + 48, 18, 37, fill=(110, 96, 74))          # door
+rect(BX0 + 10, BY0 + 85, 190, 5, fill=STONE_D)                # steps
+rect(BX0 + 5, BY0 + 90, 200, 5, fill=STONE)
+rect(BX0, BY0 + 95, 210, 5, fill=STONE_D)
+text(BX0 + 105, BY0 + 104, 'Turnout 79.5% — highest since 1982', F(SANS, 8.5), INK, 'ma')
 for i, (lab, val) in enumerate([('PP + VOX', '186'), ('MAJORITY', '176'), ('MARGIN', '+10')]):
     cx0 = HX + 10 + i * 79
     rect(cx0, HY + 148, 73, 34, fill=(238, 233, 216), outline=LINE, width=1)
     text(cx0 + 36.5, HY + 152, lab, F(SANSB, 6.5), GREY, 'ma')
     text(cx0 + 36.5, HY + 161, val, F(SERIFB, 13), NAVY, 'ma')
-# right column: headline + seat bars + why
-BX = HX + 268
-block(BX, HY + 24, "Spain's right wins 186 of 350 seats; Sánchez concedes", F(SERIFB, 20), 378, 23, INK, 2)
-text(BX, HY + 76, 'SEATS IN CONGRESS · 99.7% COUNTED · INTERIOR MINISTRY · RTVE · REUTERS', F(SANSB, 7), GREY)
-bars = [('PP 132 + UPN 2', 134, (37, 84, 160)), ('PSOE', 116, (198, 32, 44)), ('Vox', 52, (90, 160, 60)), ('Others', 48, (150, 144, 128))]
-BW = 168
-for i, (lab, n, col) in enumerate(bars):
-    by = HY + 92 + i * 15
-    text(BX, by, lab, F(SANS, 8.5), INK)
-    rect(BX + 84, by + 1, BW * n / 176.0, 8, fill=col)
-    text(BX + 84 + BW * n / 176.0 + 5, by, str(n), F(SANSB, 8.5), INK)
-mx = BX + 84 + BW
-line(mx, HY + 90, mx, HY + 148, RED, 1)
-text(mx - 2, HY + 140, 'majority 176', F(SANS, 7), RED, 'ra')
-text(BX, HY + 156, 'WHY IT MATTERS', F(SANSB, 8), RED)
-block(BX, HY + 167, "Ends Sánchez's 8 years in power. Congress meets 23 Dec.", F(SANS, 9), 378, 11.5, INK, 2)
+# right column: headline + full-scale seat bands
+RX = HX + 262
+block(RX, HY + 24, "Spain's right wins 186 of 350 seats; Sánchez concedes", F(SERIFB, 20), 378, 23, INK, 2)
+text(RX, HY + 76, 'SEATS IN CONGRESS · 99.7% COUNTED · INTERIOR MINISTRY · RTVE · REUTERS', F(SANSB, 7), GREY)
+SC = 378 / 350.0  # px per seat
+rect(RX, HY + 90, 134 * SC, 17, fill=(37, 84, 160))
+text(RX + 5, HY + 94.5, 'PP 132 + UPN 2', F(SANSB, 8.5), (255, 255, 255))
+rect(RX + 134 * SC, HY + 90, 52 * SC, 17, fill=(90, 160, 60))
+text(RX + 134 * SC + 5, HY + 94.5, 'VOX 52', F(SANSB, 8.5), (255, 255, 255))
+text(RX + 186 * SC + 7, HY + 90, '186', F(SERIFB, 15), NAVY)
+line(RX + 176 * SC, HY + 88, RX + 176 * SC, HY + 130, RED, 2)
+text(RX + 176 * SC + 4, HY + 131, 'majority 176', F(SANS, 7), RED)
+rect(RX, HY + 111, 116 * SC, 17, fill=(198, 32, 44))
+text(RX + 5, HY + 115.5, 'PSOE 116', F(SANSB, 8.5), (255, 255, 255))
+rect(RX + 116 * SC, HY + 111, 48 * SC, 17, fill=(150, 144, 128))
+text(RX + 164 * SC + 6, HY + 115.5, 'OTHERS 48', F(SANSB, 8.5), (120, 114, 100))
+text(RX, HY + 140, 'WHY IT MATTERS', F(SANSB, 8), RED)
+block(RX, HY + 151, "Ends Sánchez's 8 years in power. Congress meets 23 Dec.", F(SANS, 9), 378, 11.5, INK, 2)
 
 # ---------------- map ----------------
 MX, MY, MW, MH = 682, 126, 328, 192
@@ -159,7 +160,7 @@ for i, (big, small, frac) in enumerate(KPIS):
     rect(kx, KY + 24, (KW - 20) * frac, 3, fill=RED)
     text(kx, KY + 30, small, F(SANS, 7.5), GREY)
 
-# ---------------- big scenes (drawn into tiles at 2x) ----------------
+# ---------------- pictorial scenes (layered, shaded) ----------------
 def scene_box(x, y, w, h, top, bottom):
     for i in range(int(h)):
         t = i / max(1, h - 1)
@@ -167,165 +168,183 @@ def scene_box(x, y, w, h, top, bottom):
         line(x, y + i, x + w, y + i, col, 1)
 
 def draw_tanker(x, y, w, h):
-    scene_box(x, y, w, h, (168, 196, 216), (96, 138, 168))
-    ellipse(x + w - 52, y + 6, 30, 30, fill=(244, 214, 120))  # sun
-    poly([(x, y + h - 26), (x + 44, y + 16), (x + 78, y + h - 26)], fill=(122, 104, 84))  # cliff
-    for i in range(5):  # sea lines
-        line(x + 6, y + h - 20 + i * 4, x + w - 6, y + h - 20 + i * 4, (70, 110, 140), 1)
-    hx0, hy = x + w * 0.34, y + h - 30  # tanker
-    poly([(hx0, hy), (hx0 + w * 0.44, hy), (hx0 + w * 0.40, hy + 13), (hx0 + 8, hy + 13)], fill=(40, 44, 52))
-    rect(hx0 + 8, hy - 9, w * 0.36, 9, fill=(150, 60, 48))
+    scene_box(x, y, w, h, (172, 200, 218), (96, 138, 168))
+    ellipse(x + w - 26, y + 3, 13, 13, fill=(244, 214, 120))
+    poly([(x, y + h - 12), (x + 26, y + 6), (x + 44, y + h - 12)], fill=(122, 104, 84))
+    poly([(x + 8, y + h - 12), (x + 26, y + 6), (x + 44, y + h - 12)], fill=(140, 120, 96))
     for i in range(4):
-        rect(hx0 + 12 + i * (w * 0.085), hy - 16, w * 0.07, 7, fill=[(70, 110, 160), (190, 150, 50), (90, 140, 90), (160, 80, 130)][i])
-    rect(hx0 + w * 0.38, hy - 20, 10, 11, fill=(230, 228, 220))
-    for r in range(3):  # smoke plume
-        ellipse(hx0 + w * 0.38 + r * 9, hy - 30 - r * 6, 14 - r * 2, 10 - r, fill=(90, 88, 86))
-    for mx_ in (x + w * 0.22, x + w * 0.82):  # mines
-        ellipse(mx_ - 6, y + h - 16, 12, 12, fill=(30, 30, 34))
-        for a_ in range(4):
-            line(mx_, y + h - 10, mx_ + (7 if a_ % 2 else -7), y + h - 10 + (5 if a_ < 2 else -5), (30, 30, 34), 1)
+        line(x + 3, y + h - 11 + i * 3, x + w - 3, y + h - 11 + i * 3, (74, 114, 144), 1)
+    hx0, hy = x + w * 0.3, y + h - 17
+    poly([(hx0, hy), (hx0 + w * 0.46, hy), (hx0 + w * 0.41, hy + 8), (hx0 + 5, hy + 8)], fill=(40, 44, 52))
+    rect(hx0 + 5, hy - 6, w * 0.37, 6, fill=(150, 60, 48))
+    for i in range(4):
+        rect(hx0 + 8 + i * (w * 0.09), hy - 11, w * 0.075, 5, fill=[(70, 110, 160), (190, 150, 50), (90, 140, 90), (160, 80, 130)][i])
+    rect(hx0 + w * 0.39, hy - 13, 6, 7, fill=(230, 228, 220))
+    for r in range(3):
+        ellipse(hx0 + w * 0.39 + r * 5, hy - 19 - r * 3.5, 9 - r * 1.5, 6.5 - r, fill=(96, 94, 92))
+    poly([(hx0 - 2, hy + 8), (hx0 + 14, hy + 8), (hx0 - 2, hy + 11)], fill=(226, 232, 236))
+    for mx_ in (x + w * 0.16, x + w * 0.86):
+        ellipse(mx_ - 4, y + h - 10, 8, 8, fill=(30, 30, 34))
+        line(mx_, y + h - 6, mx_ - 5, y + h - 11, (30, 30, 34), 1)
+        line(mx_, y + h - 6, mx_ + 5, y + h - 1, (30, 30, 34), 1)
 
 def draw_kyiv(x, y, w, h):
-    scene_box(x, y, w, h, (24, 32, 58), (58, 66, 96))
-    poly([(x + 52, y + h), (x + 104, y + 14), (x + 122, y + h)], fill=(196, 198, 178))  # searchlight beams
-    poly([(x + w - 122, y + h), (x + w - 100, y + 18), (x + w - 48, y + h)], fill=(188, 190, 170))
-    xs = x + 8
-    while xs < x + w - 14:  # skyline
-        bh = 14 + (int(xs * 7) % 23)
-        rect(xs, y + h - bh, 13, bh, fill=(14, 18, 30))
-        if int(xs) % 3 == 0: rect(xs + 4, y + h - bh + 5, 3, 4, fill=(250, 210, 110))
-        xs += 16
-    for dx_, dy_ in [(0.3, 0.3), (0.52, 0.2), (0.7, 0.38), (0.42, 0.5)]:  # drones
+    scene_box(x, y, w, h, (22, 30, 56), (56, 64, 94))
+    poly([(x + 26, y + h), (x + 52, y + 8), (x + 62, y + h)], fill=(186, 188, 168))
+    poly([(x + w - 62, y + h), (x + w - 50, y + 10), (x + w - 24, y + h)], fill=(176, 178, 158))
+    xs = x + 4
+    while xs < x + w - 10:
+        bh = 10 + (int(xs * 7) % 15)
+        rect(xs, y + h - bh, 9, bh, fill=(13, 17, 29))
+        if int(xs) % 3 == 0: rect(xs + 3, y + h - bh + 3, 2.5, 3, fill=(250, 210, 110))
+        xs += 11
+    for dx_, dy_ in [(0.34, 0.28), (0.55, 0.18), (0.72, 0.34)]:
         cx_, cy_ = x + w * dx_, y + h * dy_
-        rect(cx_ - 4, cy_ - 1.5, 8, 3, fill=(240, 240, 240))
-        line(cx_ - 6, cy_, cx_ + 6, cy_, (240, 240, 240), 1)
+        rect(cx_ - 3, cy_ - 1, 6, 2, fill=(240, 240, 240))
+        line(cx_ - 4.5, cy_, cx_ + 4.5, cy_, (240, 240, 240), 1)
 
 def draw_capsule(x, y, w, h):
-    scene_box(x, y, w, h, (140, 178, 214), (214, 224, 208))
-    rect(x, y + h - 12, w, 12, fill=(168, 158, 110))  # steppe
-    for gx in range(int(x + 6), int(x + w - 6), 17):
-        line(gx, y + h - 12, gx + 3, y + h - 18, (120, 128, 74), 1)
-    cx_, cy_ = x + w * 0.5, y + h * 0.58  # capsule
-    poly([(cx_ - 17, cy_ + 14), (cx_ + 17, cy_ + 14), (cx_ + 9, cy_ - 12), (cx_ - 9, cy_ - 12)], fill=(203, 207, 211))
-    rect(cx_ - 9, cy_ - 5, 18, 5, fill=RED)
-    rect(cx_ - 17, cy_ + 11, 34, 3, fill=(120, 124, 128))
-    for i, col in enumerate([(198, 40, 44), (240, 240, 240), (198, 40, 44), (240, 240, 240), (198, 40, 44)]):  # parachute canopy
-        pieslice(cx_, cy_ - 16, 34, 180 + i * 36, 180 + (i + 1) * 36, col)
-    ellipse(cx_ - 13, cy_ - 50, 26, 68, fill=None, outline=None)
-    for sx_ in (-24, 0, 24):
-        line(cx_ + sx_, cy_ - 17, cx_ + (9 if sx_ > 0 else -9 if sx_ < 0 else 0), cy_ - 12, (90, 90, 90), 1)
-    ellipse(cx_ - 22, cy_ + 15, 44, 5, fill=(150, 140, 100))  # shadow
+    scene_box(x, y, w, h, (140, 178, 214), (216, 226, 210))
+    poly([(x, y + h - 12), (x + w * 0.3, y + h - 20), (x + w * 0.55, y + h - 12)], fill=(188, 192, 168))
+    rect(x, y + h - 9, w, 9, fill=(170, 160, 112))
+    for gx in range(int(x + 4), int(x + w - 4), 13):
+        line(gx, y + h - 9, gx + 2, y + h - 13, (120, 128, 74), 1)
+    cx_, cy_ = x + w * 0.5, y + h * 0.6
+    poly([(cx_ - 10, cy_ + 8), (cx_ + 10, cy_ + 8), (cx_ + 5, cy_ - 7), (cx_ - 5, cy_ - 7)], fill=(203, 207, 211))
+    rect(cx_ - 5, cy_ - 3, 10, 3, fill=RED)
+    for i, col in enumerate([(198, 40, 44), (240, 240, 240), (198, 40, 44), (240, 240, 240), (198, 40, 44)]):
+        pieslice(cx_, cy_ - 9, 20, 180 + i * 36, 180 + (i + 1) * 36, col)
+    for sx_ in (-14, 0, 14):
+        line(cx_ + sx_, cy_ - 10, cx_ + (5 if sx_ > 0 else -5 if sx_ < 0 else 0), cy_ - 7, (90, 90, 90), 1)
+    ellipse(cx_ - 12, cy_ + 9, 24, 3.5, fill=(152, 142, 102))
 
 def draw_ballot(x, y, w, h):
-    scene_box(x, y, w, h, (240, 234, 214), (226, 216, 188))
-    bx, by = x + w * 0.36, y + h - 34  # ballot box
-    poly([(bx, by), (bx + w * 0.3, by), (bx + w * 0.26, by + 26), (bx + 4, by + 26)], fill=(196, 44, 48))
-    rect(bx + 6, by - 3, w * 0.24, 5, fill=(120, 26, 30))
-    rect(bx + w * 0.1, by - 24, w * 0.13, 20, fill=(250, 250, 246), outline=(170, 164, 140), width=1)  # ballot paper
-    line(bx + w * 0.125, by - 19, bx + w * 0.155, by - 12, GREEN, 2)
-    line(bx + w * 0.155, by - 12, bx + w * 0.21, by - 22, GREEN, 2)
-    fx, fy = x + w * 0.1, y + 12  # Swiss flag
-    rect(fx, fy, 34, 34, fill=(218, 41, 46))
-    rect(fx + 14, fy + 6, 6, 22, fill=(255, 255, 255)); rect(fx + 6, fy + 14, 22, 6, fill=(255, 255, 255))
-    gx, gy = x + w * 0.8, y + h - 26  # gear
-    ellipse(gx, gy, 20, 20, outline=(110, 104, 92), width=3)
-    ellipse(gx + 6, gy + 6, 8, 8, outline=(110, 104, 92), width=2)
+    scene_box(x, y, w, h, (240, 234, 214), (224, 212, 182))
+    line(x + w * 0.14, y + 4, x + w * 0.14, y + h - 14, (120, 110, 92), 2)
+    poly([(x + w * 0.14, y + 4), (x + w * 0.34, y + 8), (x + w * 0.14, y + 13)], fill=(218, 41, 46))
+    bx, by = x + w * 0.42, y + h - 22
+    poly([(bx, by), (bx + w * 0.34, by), (bx + w * 0.3, by + 16), (bx + 3, by + 16)], fill=(196, 44, 48))
+    poly([(bx, by), (bx + w * 0.34, by), (bx + w * 0.32, by + 5), (bx + 2, by + 5)], fill=(214, 70, 72))
+    rect(bx + 4, by - 2, w * 0.27, 3.5, fill=(120, 26, 30))
+    rect(bx + w * 0.11, by - 15, w * 0.13, 12, fill=(250, 250, 246), outline=(170, 164, 140), width=1)
+    line(bx + w * 0.135, by - 11, bx + w * 0.16, by - 6, GREEN, 2)
+    line(bx + w * 0.16, by - 6, bx + w * 0.215, by - 13, GREEN, 2)
+    ellipse(x + w * 0.82, y + h - 16, 11, 11, outline=(110, 104, 92), width=2)
+    ellipse(x + w * 0.82 + 3.5, y + h - 12.5, 4, 4, outline=(110, 104, 92), width=1)
 
 def draw_shield(x, y, w, h):
-    scene_box(x, y, w, h, (196, 208, 220), (168, 178, 188))
-    xs = x + 6
-    while xs < x + w - 16:  # skyline behind
-        bh = 16 + (int(xs * 5) % 20)
-        rect(xs, y + h - bh, 15, bh, fill=(140, 148, 156))
-        xs += 19
-    cx_, cy_ = x + w / 2, y + h / 2 + 2  # shield
-    poly([(cx_ - 22, cy_ - 24), (cx_ + 22, cy_ - 24), (cx_ + 22, cy_ + 2), (cx_, cy_ + 26), (cx_ - 22, cy_ + 2)], fill=(52, 96, 160))
-    poly([(cx_ - 17, cy_ - 19), (cx_ + 17, cy_ - 19), (cx_ + 17, cy_ + 1), (cx_, cy_ + 20), (cx_ - 17, cy_ + 1)], fill=(240, 240, 244))
-    poly([(cx_, cy_ - 13), (cx_ + 4, cy_ - 3), (cx_ + 14, cy_ - 3), (cx_ + 6, cy_ + 3), (cx_ + 9, cy_ + 13), (cx_, cy_ + 7), (cx_ - 9, cy_ + 13), (cx_ - 6, cy_ + 3), (cx_ - 14, cy_ - 3), (cx_ - 4, cy_ - 3)], fill=GOLD)
-
-def draw_market(x, y, w, h):
-    scene_box(x, y, w, h, (238, 206, 150), (214, 172, 116))
-    ellipse(x + w - 56, y + 6, 30, 30, fill=(246, 196, 92))  # sun
-    rect(x, y + h - 12, w, 12, fill=(188, 148, 96))  # dust ground
-    for sx_ in (x + w * 0.08, x + w * 0.44):  # two stalls
-        for i in range(5):
-            poly([(sx_ + i * 9, y + h - 34), (sx_ + i * 9 + 5, y + h - 42), (sx_ + i * 9 + 12, y + h - 42), (sx_ + i * 9 + 7, y + h - 34)], fill=(198, 44, 48) if i % 2 == 0 else (240, 238, 230))
-        rect(sx_ + 2, y + h - 34, 4, 22, fill=(110, 84, 58)); rect(sx_ + 40, y + h - 34, 4, 22, fill=(110, 84, 58))
-        rect(sx_ + 4, y + h - 20, 38, 8, fill=(150, 108, 62))
-        for c_ in range(3):
-            ellipse(sx_ + 8 + c_ * 12, y + h - 24, 8, 6, fill=(226, 160, 60))
-    tx0 = x + w * 0.78  # truck silhouette
-    rect(tx0, y + h - 30, 34, 16, fill=(90, 84, 76))
-    poly([(tx0 + 34, y + h - 30), (tx0 + 46, y + h - 22), (tx0 + 46, y + h - 14), (tx0 + 34, y + h - 14)], fill=(90, 84, 76))
-    ellipse(tx0 + 6, y + h - 14, 9, 9, fill=(40, 38, 36)); ellipse(tx0 + 34, y + h - 14, 9, 9, fill=(40, 38, 36))
-    for r in range(3):  # smoke in the distance
-        ellipse(x + w * 0.62 + r * 8, y + 8 + r * 5, 16 - r * 3, 10 - r, fill=(120, 108, 92))
+    scene_box(x, y, w, h, (198, 210, 222), (166, 176, 186))
+    xs = x + 4
+    while xs < x + w - 10:
+        bh = 9 + (int(xs * 5) % 12)
+        rect(xs, y + h - bh, 10, bh, fill=(142, 150, 158))
+        rect(xs + 3, y + h - bh + 3, 2.5, 3, fill=(226, 230, 234))
+        xs += 13
+    rect(x, y + h - 5, w, 5, fill=(150, 156, 162))
+    cx_, cy_ = x + w / 2, y + h / 2
+    poly([(cx_ - 13, cy_ - 14), (cx_ + 13, cy_ - 14), (cx_ + 13, cy_ + 1), (cx_, cy_ + 15), (cx_ - 13, cy_ + 1)], fill=(52, 96, 160))
+    poly([(cx_ - 10, cy_ - 11), (cx_ + 10, cy_ - 11), (cx_ + 10, cy_ + 0.5), (cx_, cy_ + 11.5), (cx_ - 10, cy_ + 0.5)], fill=(240, 240, 244))
+    poly([(cx_, cy_ - 7.5), (cx_ + 2.3, cy_ - 1.8), (cx_ + 8, cy_ - 1.8), (cx_ + 3.4, cy_ + 1.8), (cx_ + 5.2, cy_ + 7.5), (cx_, cy_ + 4), (cx_ - 5.2, cy_ + 7.5), (cx_ - 3.4, cy_ + 1.8), (cx_ - 8, cy_ - 1.8), (cx_ - 2.3, cy_ - 1.8)], fill=GOLD)
 
 def draw_trucks(x, y, w, h):
-    scene_box(x, y, w, h, (214, 196, 164), (186, 158, 116))
-    poly([(x, y + h), (x + w * 0.3, y + 8), (x + w * 0.55, y + h)], fill=(150, 128, 94))
-    poly([(x + w * 0.45, y + h), (x + w * 0.75, y + 4), (x + w, y + h)], fill=(132, 110, 80))
-    rect(x, y + h - 8, w, 8, fill=(168, 138, 96))
-    for tx0 in (x + w * 0.16, x + w * 0.58):
-        rect(tx0, y + h - 22, 26, 12, fill=(96, 88, 78))
-        poly([(tx0 + 26, y + h - 22), (tx0 + 35, y + h - 16), (tx0 + 35, y + h - 10), (tx0 + 26, y + h - 10)], fill=(96, 88, 78))
-        ellipse(tx0 + 4, y + h - 11, 7, 7, fill=(40, 38, 36)); ellipse(tx0 + 24, y + h - 11, 7, 7, fill=(40, 38, 36))
+    scene_box(x, y, w, h, (216, 198, 166), (186, 158, 116))
+    poly([(x, y + h), (x + w * 0.3, y + 6), (x + w * 0.56, y + h)], fill=(150, 128, 94))
+    poly([(x + 10, y + h), (x + w * 0.3, y + 6), (x + w * 0.5, y + h)], fill=(164, 142, 106))
+    poly([(x + w * 0.44, y + h), (x + w * 0.74, y + 3), (x + w, y + h)], fill=(132, 110, 80))
+    rect(x, y + h - 7, w, 7, fill=(172, 142, 98))
+    line(x, y + h - 3.5, x + w, y + h - 3.5, (150, 120, 82), 1)
+    for tx0 in (x + w * 0.14, x + w * 0.56):
+        rect(tx0, y + h - 19, 27, 12, fill=(96, 88, 78))
+        rect(tx0 + 2, y + h - 17, 10, 5, fill=(150, 162, 170))
+        poly([(tx0 + 27, y + h - 19), (tx0 + 36, y + h - 13), (tx0 + 36, y + h - 7), (tx0 + 27, y + h - 7)], fill=(88, 80, 70))
+        ellipse(tx0 + 4, y + h - 9, 7, 7, fill=(40, 38, 36)); ellipse(tx0 + 25, y + h - 9, 7, 7, fill=(40, 38, 36))
+
+def draw_market(x, y, w, h):
+    scene_box(x, y, w, h, (240, 208, 152), (216, 174, 118))
+    ellipse(x + w - 24, y + 3, 13, 13, fill=(246, 196, 92))
+    rect(x, y + h - 8, w, 8, fill=(190, 150, 98))
+    for sx_ in (x + w * 0.06, x + w * 0.42):
+        for i in range(5):
+            poly([(sx_ + i * 8, y + h - 26), (sx_ + i * 8 + 4, y + h - 32), (sx_ + i * 8 + 10, y + h - 32), (sx_ + i * 8 + 6, y + h - 26)], fill=(198, 44, 48) if i % 2 == 0 else (240, 238, 230))
+        rect(sx_ + 2, y + h - 26, 3, 18, fill=(110, 84, 58)); rect(sx_ + 34, y + h - 26, 3, 18, fill=(110, 84, 58))
+        rect(sx_ + 3, y + h - 15, 32, 7, fill=(150, 108, 62))
+        for c_ in range(3):
+            ellipse(sx_ + 6 + c_ * 10, y + h - 18, 7, 5, fill=(226, 160, 60))
+    tx0 = x + w * 0.8
+    rect(tx0, y + h - 22, 24, 12, fill=(90, 84, 76))
+    poly([(tx0 + 24, y + h - 22), (tx0 + 32, y + h - 16), (tx0 + 32, y + h - 10), (tx0 + 24, y + h - 10)], fill=(90, 84, 76))
+    ellipse(tx0 + 4, y + h - 11, 7, 7, fill=(40, 38, 36)); ellipse(tx0 + 23, y + h - 11, 7, 7, fill=(40, 38, 36))
+    for r in range(3):
+        ellipse(x + w * 0.64 + r * 5, y + 4 + r * 3.5, 11 - r * 2, 7 - r, fill=(124, 112, 94))
 
 def draw_boat(x, y, w, h):
-    scene_box(x, y, w, h, (168, 198, 220), (104, 148, 178))
-    ellipse(x + w - 34, y + 4, 18, 18, fill=(244, 214, 120))
+    scene_box(x, y, w, h, (170, 200, 222), (102, 146, 176))
+    ellipse(x + w - 24, y + 3, 12, 12, fill=(244, 214, 120))
+    poly([(x, y + h - 12), (x + 20, y + 10), (x + 34, y + h - 12)], fill=(150, 140, 118))
     for i in range(4):
-        line(x + 4, y + h - 14 + i * 3.5, x + w - 4, y + h - 14 + i * 3.5, (74, 116, 146), 1)
-    bx, by = x + w * 0.22, y + h - 20
-    poly([(bx, by), (bx + w * 0.5, by), (bx + w * 0.42, by + 9), (bx + 6, by + 9)], fill=(198, 90, 40))
-    rect(bx + 8, by - 7, w * 0.34, 7, fill=(240, 238, 230))
+        line(x + 3, y + h - 11 + i * 3, x + w - 3, y + h - 11 + i * 3, (72, 112, 142), 1)
+    bx, by = x + w * 0.24, y + h - 16
+    poly([(bx, by), (bx + w * 0.46, by), (bx + w * 0.38, by + 7), (bx + 5, by + 7)], fill=(198, 90, 40))
+    rect(bx + 6, by - 5.5, w * 0.32, 5.5, fill=(240, 238, 230))
     for px_ in range(5):
-        ellipse(bx + 12 + px_ * 11, by - 13, 4.5, 4.5, fill=(60, 54, 48))
+        ellipse(bx + 9 + px_ * 9, by - 10, 4, 4, fill=(60, 54, 48))
+    bx2, by2 = x + w * 0.78, y + h - 12
+    poly([(bx2, by2), (bx2 + 16, by2), (bx2 + 13, by2 + 4), (bx2 + 3, by2 + 4)], fill=(226, 160, 60))
+    ellipse(bx2 + 6, by2 - 4, 3.5, 3.5, fill=(60, 54, 48))
 
 def draw_bridge(x, y, w, h):
-    scene_box(x, y, w, h, (196, 214, 200), (150, 178, 168))
-    rect(x, y + h - 10, w, 10, fill=(104, 140, 130))
-    line(x, y + h - 22, x + w, y + h - 22, (110, 96, 74), 3)
+    scene_box(x, y, w, h, (198, 216, 202), (148, 176, 166))
+    rect(x, y + h - 9, w, 9, fill=(100, 138, 128))
+    line(x + 4, y + h - 13, x + w - 4, y + h - 13, (140, 168, 160), 1)
+    line(x, y + h - 20, x + w, y + h - 20, (110, 96, 74), 3)
     for px_ in (0.18, 0.5, 0.82):
-        line(x + w * px_, y + h - 22, x + w * px_, y + h - 10, (110, 96, 74), 2)
-    line(x + 4, y + 12, x + w * 0.5, y + h - 24, (110, 96, 74), 1)
-    line(x + w - 4, y + 12, x + w * 0.5, y + h - 24, (110, 96, 74), 1)
+        line(x + w * px_, y + h - 20, x + w * px_, y + h - 9, (110, 96, 74), 2)
+    line(x + 4, y + 10, x + w * 0.5, y + h - 22, (110, 96, 74), 1)
+    line(x + w - 4, y + 10, x + w * 0.5, y + h - 22, (110, 96, 74), 1)
     for cx_ in (0.3, 0.62):
-        ellipse(x + w * cx_, y + h - 34, 7, 7, fill=(70, 64, 56))
+        ellipse(x + w * cx_, y + h - 30, 6.5, 6.5, fill=(70, 64, 56))
+        rect(x + w * cx_ + 1, y + h - 24, 4.5, 4, fill=(70, 64, 56))
 
 def draw_tennis(x, y, w, h):
-    scene_box(x, y, w, h, (58, 110, 168), (44, 92, 148))
-    rect(x + 8, y + 6, w - 16, h - 12, outline=(240, 240, 240), width=1)
-    line(x + w / 2, y + 6, x + w / 2, y + h - 6, (240, 240, 240), 1)
-    line(x + 8, y + h / 2, x + w - 8, y + h / 2, (240, 240, 240), 1)
-    rect(x + w / 2 - 1.5, y + 8, 3, h - 16, fill=(30, 30, 34))
-    ellipse(x + w * 0.3, y + h * 0.3, 7, 7, fill=(206, 226, 90))
-    tx0, ty0 = x + w * 0.68, y + h * 0.18  # trophy
-    poly([(tx0, ty0), (tx0 + 16, ty0), (tx0 + 13, ty0 + 12), (tx0 + 3, ty0 + 12)], fill=GOLD)
-    rect(tx0 + 6.5, ty0 + 12, 3, 5, fill=GOLD); rect(tx0 + 3, ty0 + 17, 10, 2.5, fill=GOLD)
-    line(tx0, ty0 + 2, tx0 - 5, ty0 + 6, GOLD, 2); line(tx0 + 16, ty0 + 2, tx0 + 21, ty0 + 6, GOLD, 2)
+    scene_box(x, y, w, h, (60, 112, 170), (42, 90, 146))
+    poly([(x + 10, y + h - 6), (x + 26, y + 8), (x + w - 26, y + 8), (x + w - 10, y + h - 6)], outline=(240, 240, 240))
+    line(x + w / 2, y + 8, x + w / 2, y + h - 6, (240, 240, 240), 1)
+    line(x + 18, y + h * 0.55, x + w - 18, y + h * 0.55, (240, 240, 240), 1)
+    rect(x + w / 2 - 1.2, y + 9, 2.4, h - 15, fill=(28, 28, 32))
+    ellipse(x + w * 0.3, y + h * 0.3, 6.5, 6.5, fill=(206, 226, 90))
+    tx0, ty0 = x + w * 0.68, y + h * 0.14
+    poly([(tx0, ty0), (tx0 + 15, ty0), (tx0 + 12, ty0 + 11), (tx0 + 3, ty0 + 11)], fill=GOLD)
+    poly([(tx0 + 2, ty0 + 1.5), (tx0 + 13, ty0 + 1.5), (tx0 + 11, ty0 + 9), (tx0 + 4, ty0 + 9)], fill=(212, 172, 60))
+    rect(tx0 + 6, ty0 + 11, 3, 4.5, fill=GOLD); rect(tx0 + 2.5, ty0 + 15.5, 10, 2.5, fill=GOLD)
+    line(tx0, ty0 + 2, tx0 - 4.5, ty0 + 5.5, GOLD, 2); line(tx0 + 15, ty0 + 2, tx0 + 19.5, ty0 + 5.5, GOLD, 2)
 
 def draw_ballot_ec(x, y, w, h):
-    scene_box(x, y, w, h, (240, 234, 214), (226, 216, 188))
-    bx, by = x + w * 0.3, y + h - 26
-    rect(bx, by, w * 0.4, 18, fill=(240, 208, 60))
-    rect(bx, by + 6, w * 0.4, 4, fill=(36, 84, 160)); rect(bx, by + 12, w * 0.4, 4, fill=(198, 40, 44))
-    rect(bx + 4, by - 4, w * 0.32, 5, fill=(120, 100, 60))
-    rect(bx + w * 0.13, by - 18, w * 0.14, 13, fill=(250, 250, 246), outline=(170, 164, 140), width=1)
-    line(bx + w * 0.155, by - 14, bx + w * 0.18, by - 8, GREEN, 2)
-    line(bx + w * 0.18, by - 8, bx + w * 0.245, by - 16, GREEN, 2)
+    scene_box(x, y, w, h, (240, 234, 214), (224, 212, 182))
+    bx, by = x + w * 0.3, y + h - 24
+    rect(bx, by, w * 0.4, 17, fill=(240, 208, 60))
+    rect(bx, by + 5.5, w * 0.4, 3.5, fill=(36, 84, 160)); rect(bx, by + 11.5, w * 0.4, 3.5, fill=(198, 40, 44))
+    rect(bx + 2, by, w * 0.1, 17, fill=(250, 220, 90))
+    rect(bx + 3, by - 3.5, w * 0.34, 4.5, fill=(120, 100, 60))
+    rect(bx + w * 0.12, by - 16, w * 0.15, 12, fill=(250, 250, 246), outline=(170, 164, 140), width=1)
+    line(bx + w * 0.145, by - 12, bx + w * 0.17, by - 7, GREEN, 2)
+    line(bx + w * 0.17, by - 7, bx + w * 0.235, by - 14, GREEN, 2)
+    ellipse(x + w * 0.1, y + 8, 14, 10, fill=(36, 84, 160))
+    ellipse(x + w * 0.82, y + 6, 12, 9, fill=(198, 40, 44))
 
 def draw_rocket(x, y, w, h):
-    scene_box(x, y, w, h, (26, 40, 74), (64, 84, 122))
-    for sx_, sy_ in [(0.12, 0.2), (0.3, 0.1), (0.55, 0.16), (0.78, 0.08), (0.9, 0.26), (0.66, 0.3)]:
-        ellipse(x + w * sx_, y + h * sy_, 2.2, 2.2, fill=(240, 240, 230))
-    cx_ = x + w * 0.5
-    poly([(cx_ - 6, y + h - 14), (cx_ + 6, y + h - 14), (cx_ + 4, y + 12), (cx_, y + 5), (cx_ - 4, y + 12)], fill=(238, 238, 240))
-    rect(cx_ - 4, y + 18, 8, 4, fill=(70, 110, 170))
-    poly([(cx_ - 6, y + h - 14), (cx_ - 11, y + h - 6), (cx_ - 5, y + h - 8)], fill=(198, 60, 40))
-    poly([(cx_ + 6, y + h - 14), (cx_ + 11, y + h - 6), (cx_ + 5, y + h - 8)], fill=(198, 60, 40))
-    poly([(cx_ - 4, y + h - 6), (cx_ + 4, y + h - 6), (cx_, y + h - 1)], fill=(250, 180, 60))
-    ellipse(cx_ - 9, y + h - 5, 18, 4, fill=(200, 200, 205))
+    scene_box(x, y, w, h, (24, 38, 72), (66, 86, 124))
+    for sx_, sy_ in [(0.1, 0.18), (0.28, 0.08), (0.55, 0.14), (0.8, 0.06), (0.92, 0.24), (0.68, 0.28), (0.16, 0.36)]:
+        ellipse(x + w * sx_, y + h * sy_, 2, 2, fill=(240, 240, 230))
+    rect(x + w * 0.2, y + h - 10, 5, 10, fill=(70, 74, 84))
+    line(x + w * 0.2 + 2.5, y + h - 10, x + w * 0.44, y + h - 16, (70, 74, 84), 2)
+    cx_ = x + w * 0.52
+    poly([(cx_ - 5.5, y + h - 13), (cx_ + 5.5, y + h - 13), (cx_ + 3.5, y + 10), (cx_, y + 4), (cx_ - 3.5, y + 10)], fill=(238, 238, 240))
+    rect(cx_ - 3.5, y + 16, 7, 3.5, fill=(70, 110, 170))
+    poly([(cx_ - 5.5, y + h - 13), (cx_ - 10, y + h - 5), (cx_ - 4.5, y + h - 7)], fill=(198, 60, 40))
+    poly([(cx_ + 5.5, y + h - 13), (cx_ + 10, y + h - 5), (cx_ + 4.5, y + h - 7)], fill=(198, 60, 40))
+    poly([(cx_ - 3.5, y + h - 5), (cx_ + 3.5, y + h - 5), (cx_, y + h - 0.5)], fill=(250, 180, 60))
+    ellipse(cx_ - 12, y + h - 4.5, 24, 4, fill=(204, 204, 208))
+    ellipse(cx_ - 7, y + h - 6.5, 14, 3.5, fill=(226, 226, 230))
 
 # ---------------- tiles ----------------
 TILES = [
@@ -345,7 +364,6 @@ TILES = [
 STATUS_FILL = {'OFFICIAL': NAVY, 'CONFIRMED': GREEN, 'REPORTED': AMBER, 'CLAIM': RED}
 TW2, TH2, TY0 = 159, 146, 368
 for idx, (num, status, stat, fn, kick, head, body, src) in enumerate(TILES):
-    per = 6 if idx < 6 else 7
     row = 0 if idx < 6 else 1
     col = idx if idx < 6 else idx - 6
     x = 14 + col * (TW2 + 8.4)
@@ -444,7 +462,7 @@ for ci, (a, b) in enumerate(spans):
         cy += 21.0 if len(lines) > 1 else 11.0
     print(f'briefs column {ci + 1}: items {a + 14}–{b + 13}, bottom {cy:.0f}')
 
-# ---------------- counted ticker + date check + legend ----------------
+# ---------------- counted tickers + date check + legend ----------------
 text(14, 892, 'ALSO COUNTED', F(SANSB, 8), RED)
 text(96, 892, '12,254 Ebola cases in DR Congo (AFP) · 683rd Long March flight (Xinhua) · 3M+ US air travellers expected Sunday (TSA via USA Today) · Ecuador turnout tops 80% (CNE)', F(SANS, 8.5), INK)
 text(14, 926, 'COUNTED ON SUNDAY', F(SANSB, 8), RED)
