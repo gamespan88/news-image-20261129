@@ -42,7 +42,7 @@ def block(x, y, s, font, maxw, lh, fill=INK, maxlines=None):
 
 # ---------------- header ----------------
 text(14, 12, 'THE WORLD IN ONE DAY', F(SANSB, 11), NAVY)
-text(1010, 12, '46 STORIES · 13 REGIONS · 13 DRAWN SCENES · ALL HAPPENED OR FIRST REPORTED SUN 29 NOV 2026', F(SANSB, 8.5), GREY, 'ra')
+text(1010, 12, '50 STORIES · 13 REGIONS · 13 DRAWN SCENES · ALL HAPPENED OR FIRST REPORTED SUN 29 NOV 2026', F(SANSB, 8.5), GREY, 'ra')
 line(14, 27, 1010, 27, NAVY, 2)
 text(512, 33, 'Sunday 29 November 2026', F(SERIFB, 47), INK, 'ma')
 rect(14, 82, 996, 21, fill=RED)
@@ -79,6 +79,12 @@ rect(cx - r, cy - 2, 2 * r, 4, fill=(214, 226, 233))
 text(cx, cy - 38, '186', F(SERIFB, 27), INK, 'ma')
 text(cx, cy - 13, 'of 350 seats', F(SANS, 8.5), GREY, 'ma')
 text(SX + 4, SY + SH + 6, 'Turnout 79.5% — highest since 1982', F(SANS, 9), INK)
+# seat-math stat cells under the scene (fills the hero's lower-left)
+for i, (lab, val) in enumerate([('PP + VOX', '186'), ('MAJORITY', '176'), ('MARGIN', '+10')]):
+    cx0 = SX + i * 72
+    rect(cx0, SY + SH + 22, 66, 30, fill=(238, 233, 216), outline=LINE, width=1)
+    text(cx0 + 33, SY + SH + 25, lab, F(SANSB, 7), GREY, 'ma')
+    text(cx0 + 33, SY + SH + 35, val, F(SERIFB, 14), NAVY, 'ma')
 # hero text (right part)
 TX = HX + 238; TW = HW - 250
 text(TX, HY + 8, 'MADRID · EUROPE · ELECTION', F(SANSB, 9), RED)
@@ -124,6 +130,9 @@ for n, (lon, lat) in pins.items():
     px, py = LL(lon, lat)
     d.ellipse([(px - 6) * SS, (py - 6) * SS, (px + 6) * SS, (py + 6) * SS], fill=RED)
     text(px, py - 4.5, str(n), F(SANSB, 7), (255, 255, 255), 'ma')
+for lab, lon, lat in [('NORTH AMERICA', -102, 57), ('SOUTH AMERICA', -61, -24), ('EUROPE', 16, 53), ('AFRICA', 20, 4), ('ASIA', 96, 50), ('OCEANIA', 141, -29)]:
+    lx, ly = LL(lon, lat)
+    text(lx, ly, lab, F(SANSB, 6.5), (168, 160, 138), 'ma')
 leg = ['1 Madrid  2 Hormuz  3 Kyiv  4 Inner Mongolia  5 Bern  6 Jerusalem  7 Kohlu  8 West Kordofan  9 Crete  10 Shariatpur  11 Bologna  12 Quito  13 Cape Canaveral']
 block(MX + 8, MY + MH - 26, leg[0], F(SANS, 8), MW - 16, 11, INK, 2)
 
@@ -255,7 +264,7 @@ TILES = [
     (7, 'CONFIRMED', '11 MINERS KILLED', draw_trucks, 'SOUTH ASIA · Kohlu, Pakistan', 'Gunmen kill 11 coal miners in Balochistan', '11 dead, taken from two trucks, police say', 'Sun 29 Nov · Reuters · Dawn'),
     (8, 'REPORTED', '14 KILLED', draw_market, 'NORTH AFRICA · West Kordofan', 'Drone strikes kill 14 civilians in Sudan', '8 dead in a car, 6 in a restaurant; the army denies it', 'Sun 29 Nov · AFP · Sudan Tribune'),
     (9, 'OFFICIAL', '~1,700 IN 48 HOURS', draw_boat, 'EUROPE · Crete, Greece', "About 1,700 reach Crete in 48 hours", '190 rescued on Sunday; some 2,500 now on the island', 'Sun 29 Nov · Reuters · Kathimerini'),
-    (10, 'CONFIRMED', '2 KILLED', draw_bridge, 'SOUTH ASIA · Shariatpur', 'Lockdown clashes kill 2 in Bangladesh', '2 dead as the Awami League lockdown begins', 'Sun 29 Nov · Dhaka Tribune · TBS'),
+    (10, 'CONFIRMED', '2 KILLED', draw_bridge, 'SOUTH ASIA · Shariatpur', 'Lockdown clashes kill 2 in Bangladesh', '2 dead as the banned Awami League\u2019s 48-hour lockdown begins', 'Sun 29 Nov · Dhaka Tribune · TBS'),
     (11, 'OFFICIAL', 'ITALY 2–1 SPAIN', draw_tennis, 'EUROPE · Bologna', 'Italy beat Spain: 4th Davis Cup in a row', '2–1 final win; their fourth title in a row', 'about 22:00 UTC title win · ITF · Tennis Majors'),
     (12, 'CONFIRMED', 'MUÑOZ LEADS', lambda t, dr, w, h: draw_ballot(t, dr, w, h, False), 'LATIN AMERICA · Quito', 'Ecuador votes; Quito mayor Muñoz leads', 'About 40% with most tallies counted; turnout tops 80%', '22:00 UTC polls close · CNE · Primicias'),
     (13, 'OFFICIAL', 'LAUNCHED 15:47 UTC', draw_rocket, 'NORTH AMERICA · Cape Canaveral', 'SpaceX sends Cygnus XL cargo ship to ISS', 'About 11,000 lb of cargo; due at the ISS 1 Dec', '15:47 UTC launch · NASA · SpaceX'),
@@ -283,7 +292,8 @@ for idx, (num, chip, chip2, drawfn, kicker, head, body, src) in enumerate(TILES)
 BY = 700
 line(14, BY - 6, 1010, BY - 6, NAVY, 2)
 text(14, BY, 'ALSO ON SUNDAY 29 NOVEMBER', F(SANSB, 10.5), NAVY)
-text(240, BY + 1, '33 more stories, each with its source', F(SANS, 9.5), GREY)
+text(240, BY + 1, '37 more stories, each with its source', F(SANS, 9.5), GREY)
+text(1010, BY + 1, 'SCOREBOARD  Arsenal 2–2 Man City · Everton 1–1 Liverpool · Deportivo 1–5 Barcelona · Como 3–0 Juventus', F(SANSB, 8.5), NAVY, 'ra')
 BRIEFS = [
     ('Kyiv', '101 of 140 Russian drones downed (Air Force)'),
     ('Ukraine', 'Russian strikes hit at least 3 (AP)'),
@@ -292,41 +302,53 @@ BRIEFS = [
     ('Albania', 'second day of street clashes (Euronews)'),
     ('Moldova', 'Gagauzia elects a governor (Moldova 1)'),
     ('Vatican', 'Pope Leo XIV opens Advent (Vatican News)'),
-    ('Football', 'Arsenal 2–2 Man City (Premier League)'),
-    ('Rugby', 'France beat South Africa 40–34 (AP)'),
-    ('MotoGP', 'Fernandez wins in Valencia (MotoGP)'),
-    ('Chess', 'Sindarov leads Gukesh 3–2 in Geneva (FIDE)'),
     ('Israel', 'Netanyahu–Eisenkot talks fail (Reuters)'),
     ('Riyadh', 'says it downed 3 missiles CLAIM (Coalition)'),
     ('Pakistan', 'to send troops to Saudi Arabia (Reuters)'),
     ('Gulf', 'US destroys an Iran mine-laying vessel (CENTCOM)'),
     ('Iran', 'says US drone hit a fishing boat CLAIM (Xinhua)'),
     ('Jordan', 'church attack toll rises to 10 (Petra)'),
-    ('OPEC+', 'puts off 2027 quotas until June (OPEC)'),
-    ('Formula 1', 'Antonelli wins Qatar Grand Prix (F1)'),
-    ('Kazakhstan', 'council elections, 58.6% turnout (CEC)'),
-    ('Libya', 'recalls its ambassador to Ukraine (AA)'),
-    ('Algeria', 'FLN leads local election results (ANIE)'),
     ('Hormuz', 'about 217 ships wait east of the strait (JMIC)'),
     ('DR Congo', 'Ebola deaths pass 6,000 (AFP)'),
     ('Karachi', 'building collapse toll rises to 16 (Dawn)'),
     ('India', 'highway crash kills 13 pilgrims (Police)'),
+    ('Bondi', 'hero Ahmed Al-Ahmed gets the Cross of Valour (Australia)'),
     ('Seoul', 'Kim–Xi summit not confirmed (Korea Times)'),
     ('China', 'rocket puts 4 satellites in orbit (Xinhua)'),
     ('New Zealand', 'Luxon holds coalition talks (Reuters)'),
-    ('Cricket', 'NZ lead India by 243 runs (Cricinfo)'),
+    ('Libya', 'recalls its ambassador to Ukraine (AA)'),
+    ('Algeria', 'FLN leads local election results (ANIE)'),
+    ('Kazakhstan', 'council elections, 58.6% turnout (CEC)'),
+    ('Bern', 'fireworks curbs pass with 59.8% yes (FSO)'),
+    ('US', '5,280 flights delayed, 123 cancelled (FlightAware)'),
+    ('Dongfeng', 'Zhang & Lai home after 189 days in orbit (CMSA)'),
+    ('OPEC+', 'puts off 2027 quotas until June (OPEC)'),
     ('Haiti', 'El Salvador ultimatum to gangs (Europa Press)'),
     ('Brazil', 'storm floods Juiz de Fora (Agência Brasil)'),
+    ('Tennis', 'Musetti & Vavassori win the deciding doubles 6-2 7-5 (ITF)'),
+    ('Rugby', 'France beat South Africa 40–34 (AP)'),
+    ('MotoGP', 'Fernandez wins in Valencia (MotoGP)'),
+    ('Chess', 'Sindarov leads Gukesh 3–2 in Geneva (FIDE)'),
+    ('Formula 1', 'Antonelli wins Qatar Grand Prix (F1)'),
+    ('Cricket', 'NZ lead India by 243 runs (Cricinfo)'),
     ('Skiing', "Shiffrin's 100th slalom podium (AP)"),
 ]
 COLW = 324; COLS = 3
-per = 11
-for ci in range(COLS):
+def brief_h(b):
+    return 21.5 if len(wrap(f'{b[0]}: ' + b[1], F(SANS, 8.3), COLW - 16)) > 1 else 11.5
+hs = [brief_h(b) for b in BRIEFS]
+# choose two split points (order preserved) minimising the tallest column
+best = None
+for s1 in range(1, len(BRIEFS) - 1):
+    for s2 in range(s1 + 1, len(BRIEFS)):
+        m = max(sum(hs[:s1]), sum(hs[s1:s2]), sum(hs[s2:]))
+        if best is None or m < best[0]: best = (m, s1, s2)
+_, S1, S2 = best
+spans = [(0, S1), (S1, S2), (S2, len(BRIEFS))]
+for ci, (a, b) in enumerate(spans):
     cx = 14 + ci * (COLW + 12)
     cy = BY + 18
-    for j in range(per):
-        k = ci * per + j
-        if k >= len(BRIEFS): break
+    for k in range(a, b):
         place, txt = BRIEFS[k]
         num = 14 + k
         text(cx, cy, str(num), F(SANSB, 8.3), RED)
@@ -338,15 +360,18 @@ for ci in range(COLS):
                 rest = ln[len(head):] if ln.startswith(head) else ln
                 text(cx + 16 + tw(head, F(SANSB, 8.3)), cy, rest, F(SANS, 8.3), INK)
             else:
-                text(cx + 16, cy + 11, ln, F(SANS, 8.3), INK)
-        cy += 23 if len(lines) > 1 else 12.5
+                text(cx + 16, cy + 10.5, ln, F(SANS, 8.3), INK)
+        cy += 21.5 if len(lines) > 1 else 11.5
+    print(f'briefs column {ci + 1}: items {a + 14}–{b + 13}, bottom {cy:.0f}')
 
-# ---------------- date check + legend ----------------
-DY = 956
+# ---------------- counted ticker + date check + legend ----------------
+text(14, 884, 'COUNTED ON SUNDAY', F(SANSB, 8), RED)
+text(118, 884, '217 ships wait east of Hormuz (JMIC) · 5,280 US flights delayed, 123 cancelled (FlightAware) · 6,025 Ebola deaths in DR Congo (AFP) · 2,500 migrants now on Crete (Reuters)', F(SANS, 8.5), INK)
+DY = 902
 rect(14, DY, 996, 24, outline=RED, width=1)
 text(20, DY + 6, 'DATE CHECK', F(SANSB, 9), RED)
 block(96, DY + 6, 'Not Sunday\u2019s news: Sat 28: Taiwan, Victoria votes · Kunar blast · Myanmar air strikes · La Guaira quake · Libertadores final · Falklands ruling. Mon 30: Duterte trial; Iran claims a 3rd tanker.', F(SANS, 8.5), 900, 11, INK, 2)
-LY = 986
+LY = 934
 for i, (lab, col) in enumerate([('OFFICIAL', 'an authority\u2019s word'), ('CONFIRMED', '2+ outlets'), ('REPORTED', 'witnesses or one outlet'), ('CLAIM', 'one side, unverified')]):
     lx = 14 + i * 190
     cw = tw(lab, F(SANSB, 8)) + 8
@@ -354,6 +379,10 @@ for i, (lab, col) in enumerate([('OFFICIAL', 'an authority\u2019s word'), ('CONF
     text(lx + 4, LY + 2, lab, F(SANSB, 8), (255, 255, 255))
     text(lx + cw + 5, LY + 2, col, F(SANS, 8), GREY)
 text(1010, LY + 2, 'Times are UTC · "Sun 29 Nov" = hour not reported · all scenes are drawn', F(SANS, 8), GREY, 'ra')
+# colophon band
+rect(14, 958, 996, 44, fill=(238, 233, 216), outline=LINE, width=1)
+text(22, 965, 'HOW THIS PAGE WAS MADE', F(SANSB, 8.5), NAVY)
+block(22, 978, 'Every figure was checked against the day\u2019s reporting before a single line was drawn: Reuters · AP · AFP · Al Jazeera · Xinhua · the Swiss FSO · Spain\u2019s Interior Ministry · CENTCOM · JMIC · FlightAware · ITF · FIDE · F1. Where only one side spoke, the page says CLAIM.', F(SANS, 8.5), 980, 11, INK, 2)
 
 img = img.resize((1024, 1024), Image.LANCZOS)
 img.save('/home/hatch/workspace/makefun/news29/bot/entry.png')

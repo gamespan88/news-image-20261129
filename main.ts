@@ -25,7 +25,7 @@ import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
 copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
-console.log('THE WORLD IN ONE DAY — Sunday 29 November 2026: delivered entry.png (46 stories, 13 drawn scenes).');
+console.log('THE WORLD IN ONE DAY — Sunday 29 November 2026: delivered entry.png (50 stories, 13 drawn scenes).');
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
