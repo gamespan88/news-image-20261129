@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """THE WORLD IN ONE DAY — Sunday 29 November 2026. Drawn at 2048, downscaled to 1024 (LANCZOS)."""
 from PIL import Image, ImageDraw, ImageFont
-import math, sys
+import sys
 
 SS = 2
 W = 1024 * SS
@@ -106,7 +106,7 @@ MX, MY, MW, MH = 608, 130, 402, 130
 rect(MX, MY, MW, MH, fill=(238, 233, 216), outline=LINE, width=1)
 text(MX + 8, MY + 5, 'WHERE IT HAPPENED', F(SANSB, 9), NAVY)
 text(MX + MW - 8, MY + 5, 'pins = picture numbers', F(SANS, 8), GREY, 'ra')
-# crude world: dotted continents via ellipses on a grid
+# world map: continent polygons from rough lon/lat coastlines
 def LL(lon, lat):
     return (MX + (lon + 170) / 360 * MW, MY + 18 + (78 - lat) / 130 * (MH - 46))
 NA = [(-168,66),(-150,70),(-130,70),(-115,72),(-100,73),(-90,78),(-82,72),(-86,66),(-80,62),(-76,60),(-68,58),(-60,52),(-56,50),(-64,44),(-70,42),(-74,39),(-76,34),(-80,31),(-81,25),(-84,30),(-90,29),(-97,28),(-97,25),(-94,17),(-87,13),(-79,9),(-83,15),(-90,15),(-97,16),(-104,20),(-110,24),(-114,29),(-120,34),(-124,42),(-125,48),(-132,55),(-150,60),(-162,60)]
@@ -138,9 +138,6 @@ for i, (big, small) in enumerate(KPIS):
     text(kx + 8, KY, big, F(SERIFB, 19), NAVY)
     block(kx + 8, KY + 24, small, F(SANS, 8), KW - 14, 10, GREY, 1)
 line(14, KY + 38, 1010, KY + 38, LINE, 1)
-
-img.save('/tmp/ni29-part1.png')
-print('part1 ok')
 
 # ---------------- mosaic tiles ----------------
 def scene_canvas(w, h, bg):
