@@ -1,3 +1,18 @@
+// THE WORLD IN ONE DAY — an entry for make.fun's news-image-20261129 bounty,
+// "Sum up 29 November's world news in one image" ($100, top 50 paid).
+//
+// The picture beside this file was drawn from scratch by draw29.py (Pillow, at
+// 2048x2048 and downscaled to 1024x1024): a hero panel for Spain's election
+// with the real seat semicircle and seat bars against the 176 majority line,
+// twelve drawn story tiles (Hormuz, Kyiv, Shenzhou-23, Bern, Jerusalem, Kohlu,
+// West Kordofan, Crete, Shariatpur, Bologna, Quito, Cape Canaveral), a KPI
+// strip, a pinned world map, 33 numbered one-line briefs with their sources,
+// and a date-check box. Every figure was verified against the day's reporting
+// before drawing; one-sided claims are labelled CLAIM on the page itself.
+//
+// This program's only job at grading time is to deliver those exact bytes to
+// the output directory. The drawing never happens here.
+//
 // A working news-image-daily entry (Node 22, standard library only): its image is the entry.png beside this file, and
 // the program copies it to /output/entry.png. A starting point, not a winner: replace the image. The gate takes a
 // whole PNG or JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the bytes copied.
@@ -10,6 +25,7 @@ import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
 copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+console.log('THE WORLD IN ONE DAY — Sunday 29 November 2026: delivered entry.png (46 stories, 13 drawn scenes).');
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
